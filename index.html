@@ -618,6 +618,14 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
           </div>
         </div>
         <div class="card wide">
+          <h2>Keep today only</h2>
+          <p class="muted" id="keepText">Remove every other day. Today's time stays saved.</p>
+          <div class="row">
+            <button class="btn primary" id="keepBtn">Keep today only</button>
+            <button class="btn" id="keepCancel" hidden>Cancel</button>
+          </div>
+        </div>
+        <div class="card wide">
           <h2>Delete data</h2>
           <p class="muted" id="wipeText">Erase all Dial data on this device.</p>
           <div class="row">
@@ -1997,6 +2005,35 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
   }
 
   function bindSettings(){
+    /* keep only today's study time, drop all other days */
+    const kBtn = $("#keepBtn"), kCancel = $("#keepCancel"), kText = $("#keepText");
+    let kTimer = null, kArmed = false;
+    function kDisarm(){
+      kArmed = false; clearTimeout(kTimer);
+      kBtn.textContent = "Keep today only";
+      kCancel.hidden = true;
+      kText.textContent = "Remove every other day. Today's time stays saved.";
+    }
+    kCancel.addEventListener("click", kDisarm);
+    kBtn.addEventListener("click", () => {
+      if(!kArmed){
+        kArmed = true;
+        kBtn.textContent = "Confirm";
+        kCancel.hidden = false;
+        kText.textContent = "All days before today will be erased. This can't be undone.";
+        kTimer = setTimeout(kDisarm, 6000);
+        return;
+      }
+      const key = dayKey();
+      const keep = S.log[key] || 0;
+      S.log = {};
+      if(keep > 0) S.log[key] = keep;
+      persist();
+      kDisarm();
+      renderTracker(); renderBoard(); renderSettings();
+      toast("Today's time kept");
+    });
+
     const btn = $("#wipeBtn"), cancel = $("#wipeCancel"), text = $("#wipeText");
     let timer = null, armed = false;
     function disarm(){
