@@ -408,6 +408,28 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 .board-total{ font-weight:800; font-variant-numeric:tabular-nums; }
 
 /* toast */
+/* ---- update popup ---- */
+.upd{ position:fixed; inset:0; z-index:200; display:flex; align-items:flex-end; justify-content:center;
+  padding:1rem; padding-bottom:max(1rem,env(safe-area-inset-bottom));
+  background:rgb(0 0 0/.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none; transition:opacity var(--t) var(--ease); }
+.upd.show{ opacity:1; pointer-events:auto; }
+.upd-card{ width:100%; max-width:26rem; background:var(--surface); color:var(--text);
+  border-radius:var(--r-card); padding:1.75rem 1.5rem 1.5rem; text-align:center;
+  box-shadow:var(--shadow); border:1px solid var(--line);
+  transform:translateY(2rem) scale(.98); transition:transform 350ms var(--ease); }
+.upd.show .upd-card{ transform:none; }
+.upd-ico{ width:4.5rem; height:4.5rem; margin:0 auto 1.1rem; border-radius:1.4rem; background:var(--accent);
+  color:var(--on-accent); display:grid; place-items:center; position:relative; }
+.upd-ico svg{ width:2.2rem; height:2.2rem; }
+.upd-ico::after{ content:""; position:absolute; inset:-.45rem; border-radius:1.8rem; border:2px solid var(--line);
+  animation:updPulse 2s ease-out infinite; }
+@keyframes updPulse{ from{ opacity:1; transform:scale(.94); } to{ opacity:0; transform:scale(1.14); } }
+.upd-card h3{ margin:0 0 .4rem; font-size:1.35rem; font-weight:800; }
+.upd-card p{ margin:0 0 1.4rem; color:var(--muted); line-height:1.5; }
+.upd-actions{ display:flex; flex-direction:column; gap:.6rem; }
+.upd-actions .btn{ width:100%; }
+@media (prefers-reduced-motion:reduce){ .upd-ico::after{ animation:none; } }
 .toast{
   position:fixed; left:50%; z-index:90;
   bottom:calc(6.5rem + env(safe-area-inset-bottom,0px));
@@ -1727,7 +1749,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       diffText.textContent = "No data";
     }else if(diffSec > 60){
       diffEl.classList.add("up");
-      diffEl.querySelector("svg").innerHTML = '<path d="M12 19V5M6 13l6 6 6-6"/>';
+      diffEl.querySelector("svg").innerHTML = '<path d="M12 19V5M6 11l6-6 6 6"/>';
       diffText.textContent = "+" + fmtDur(diffSec);
     }else if(diffSec < -60){
       diffEl.classList.add("down");
@@ -2108,8 +2130,50 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
   document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindLifecycle(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); });
 })();
 </script>
+<div class="upd" id="updPop" role="dialog" aria-modal="true" aria-labelledby="updTitle" aria-hidden="true">
+  <div class="upd-card">
+    <div class="upd-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
+    </div>
+    <h3 id="updTitle">Update available</h3>
+    <p>A new version of Dial is ready. Your study time and settings stay safe.</p>
+    <div class="upd-actions">
+      <button class="btn primary" id="updNow">Update now</button>
+      <button class="btn" id="updLater">Maybe later</button>
+    </div>
+  </div>
+</div>
 <script>
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  const pop = document.getElementById('updPop');
+  let reg = null, dismissed = false, reloading = false;
+  function show(){ if(dismissed || !reg || !reg.waiting) return; pop.classList.add('show'); pop.setAttribute('aria-hidden','false'); }
+  function hide(){ pop.classList.remove('show'); pop.setAttribute('aria-hidden','true'); }
+  document.getElementById('updLater').addEventListener('click', () => { dismissed = true; hide(); });
+  document.getElementById('updNow').addEventListener('click', () => {
+    const b = document.getElementById('updNow'); b.textContent = 'Updating…'; b.disabled = true;
+    if(reg && reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'}); else location.reload();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(reloading) return; reloading = true; location.reload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(r => {
+      reg = r;
+      if(r.waiting && navigator.serviceWorker.controller) show();
+      r.addEventListener('updatefound', () => {
+        const w = r.installing; if(!w) return;
+        w.addEventListener('statechange', () => {
+          if(w.state === 'installed' && navigator.serviceWorker.controller) show();
+        });
+      });
+      const check = () => r.update().catch(()=>{});
+      document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(()=>{});
+  });
+})();
 </script>
 </body>
 </html>
