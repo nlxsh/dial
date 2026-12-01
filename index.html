@@ -592,6 +592,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
             <div class="dash-stat"><span class="num" id="setDays">0</span><span class="lbl">Days</span></div>
             <div class="dash-stat"><span class="num" id="setTotal">0m</span><span class="lbl">Total</span></div>
             <div class="dash-stat"><span class="num" id="setSize">0 B</span><span class="lbl">Saved</span></div>
+            <div class="dash-stat"><span class="num" id="setAvg">0m</span><span class="lbl">Avg / day</span></div>
           </div>
         </div>
         <div class="card wide" id="remCard">
@@ -1991,6 +1992,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     }catch(e){}
     $("#setDays").textContent = days;
     $("#setTotal").textContent = fmtDur(total);
+    $("#setAvg").textContent = days ? fmtDur(Math.round(total / days)) : "0m";
     $("#setSize").textContent = bytes < 1024 ? bytes + " B" : (bytes / 1024).toFixed(1) + " KB";
   }
 
