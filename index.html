@@ -1029,8 +1029,8 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
   }
 
   function timerStep(){
-    const now = performance.now();
-    const dt = (now - T.last) / 1000;
+    const now = Date.now();
+    const dt = Math.min(43200, Math.max(0, (now - T.last) / 1000));   /* wall clock, max 12h catch-up */
     T.last = now;
     remindTick(dt);
 
@@ -1060,11 +1060,65 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     if(pendingSeconds >= 5) flushPending();
     paintTimer();
     renderTrackerLive();
+    saveTimer();
   }
 
   function renderTrackerLive(){
     const live = todaySeconds() + pendingSeconds;
     $("#todayTotal").textContent = fmtDur(live);
+  }
+
+  /* ---- keep the timer alive across app switches / page reloads ---- */
+  const TKEY = "mentis.timer.v1";
+  let timerReady = false, lastSave = 0;
+
+  function saveTimer(force){
+    if(!timerReady) return;
+    const now = Date.now();
+    if(!force && now - lastSave < 1000) return;
+    lastSave = now;
+    try{
+      localStorage.setItem(TKEY, JSON.stringify({
+        mode: T.mode, runMode: T.runMode, running: T.running,
+        elapsed: T.elapsed, remaining: T.remaining, target: T.target,
+        last: T.last, pending: pendingSeconds
+      }));
+    }catch(e){}
+  }
+
+  function restoreTimer(){
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem(TKEY) || "null"); }catch(e){}
+    if(!d || typeof d !== "object"){ timerReady = true; return; }
+    const num = (v, f) => (typeof v === "number" && isFinite(v) ? v : f);
+    T.target = Math.max(60, num(d.target, T.target));
+    T.elapsed = Math.max(0, num(d.elapsed, 0));
+    T.remaining = Math.min(T.target, Math.max(0, num(d.remaining, T.target)));
+    pendingSeconds = Math.max(0, num(d.pending, 0));
+    const m = Math.round(T.target / 60);
+    $("#timerHr").value = Math.floor(m / 60);
+    $("#timerMin").value = m % 60;
+    $$("#presets .chip").forEach(c => c.classList.toggle("active", Number(c.dataset.min) === m));
+    setMode(d.mode === "down" ? "down" : "up");
+    if(d.running && (d.runMode === "up" || d.runMode === "down")){
+      T.running = true;
+      T.runMode = d.runMode;
+      T.last = num(d.last, Date.now());
+      T.interval = setInterval(timerStep, 100);
+      timerStep();                    /* catch up on the time spent away */
+    }
+    timerReady = true;
+    paintTimer(); updateTimerUI();
+    renderTracker(); renderBoard();
+    saveTimer(true);
+  }
+
+  function bindLifecycle(){
+    document.addEventListener("visibilitychange", () => {
+      if(document.visibilityState === "hidden"){ flushPending(); saveTimer(true); }
+      else if(T.running) timerStep();
+    });
+    window.addEventListener("pagehide", () => { flushPending(); saveTimer(true); });
   }
 
   function startTimer(){
@@ -1077,10 +1131,11 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     ensureAudio();
     T.running = true;
     T.runMode = T.mode;
-    T.last = performance.now();
+    T.last = Date.now();
     T.interval = setInterval(timerStep, 100);
     updateTimerUI();
     paintTimer();
+    saveTimer(true);
   }
 
   function pauseTimer(){
@@ -1099,6 +1154,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     paintTimer();
     renderTracker();
     renderBoard();
+    saveTimer(true);
   }
 
   function resetTimer(all){
@@ -1117,6 +1173,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     updateTimerUI();
     renderTracker();
     renderBoard();
+    saveTimer(true);
   }
 
   function setMode(mode){
@@ -1126,6 +1183,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     $("#timerInputs").classList.toggle("hidden", mode !== "down");
     paintTimer();
     updateTimerUI();
+    saveTimer(true);
   }
 
   function readInputsAndSetTarget(){
@@ -1148,6 +1206,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       const isMatch = hr === Math.floor(chipMin / 60) && min === (chipMin % 60);
       c.classList.toggle("active", isMatch);
     });
+    saveTimer(true);
   }
 
   function setTarget(minutes){
@@ -1161,6 +1220,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     if(T.running && T.runMode === "down") pauseTimer();
     paintTimer();
     $$("#presets .chip").forEach(c => c.classList.toggle("active", Number(c.dataset.min) === minutes));
+    saveTimer(true);
   }
 
   function beep(){
@@ -1910,6 +1970,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     setMode("up");
     paintTimer();
     updateTimerUI();
+    restoreTimer();
 
     setInterval(renderBoard, 60 * 1000);
   }
@@ -2002,7 +2063,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); });
+  document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindLifecycle(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); });
 })();
 </script>
 </body>
