@@ -76,7 +76,15 @@ Long sessions make it easy to forget to move. Dial can play a short sound at an 
 - **Keep screen on.** One tap stops your phone from sleeping while you study.
 - **Works offline.** After the first visit, Dial opens even without internet.
 - **Installable.** Add it to your home screen on Android, or install it from the address bar on desktop Chrome and Edge.
-- **Private by design.** Your data is stored only in your browser. The Settings page shows how many days are saved and how much space they use, and one button erases everything.
+- **Private by design.** Your data is stored only in your browser and never leaves your device.
+
+### Your data
+
+The Settings page keeps you in control of what is saved.
+
+- **Storage overview** shows how many days you have studied, your total time, your **average time per day**, and how much space the data uses. The average only counts days you actually studied, so days off do not pull it down.
+- **Keep today only** erases every earlier day and keeps today's time. It is handy when you want a fresh start without losing what you did today. It asks for a second tap to confirm.
+- **Delete data** erases everything, including today, in case you want to start completely clean.
 
 <br>
 
