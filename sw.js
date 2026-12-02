@@ -1,5 +1,7 @@
-const CACHE = 'dial-v4';
-const ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png'];
+const CACHE = 'dial-v7';
+const ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png',
+  './img/intro-1.png', './img/intro-2.png', './img/intro-3.png', './img/intro-4.png',
+  './img/note-up.png', './img/note-down.png'];
 // No automatic skipWaiting: the page shows an update popup and asks us to activate.
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

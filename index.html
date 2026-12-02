@@ -7,7 +7,7 @@
 <script>(function(){var t;try{t=localStorage.getItem("dial.theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t);var m=document.getElementById("themeColor");if(m)m.content=t==="light"?"#F5F4F0":"#0B0B0C";})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <title>Dial</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -430,6 +430,42 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 .upd-actions{ display:flex; flex-direction:column; gap:.6rem; }
 .upd-actions .btn{ width:100%; }
 @media (prefers-reduced-motion:reduce){ .upd-ico::after{ animation:none; } }
+/* ---- intro ---- */
+.intro{ position:fixed; inset:0; z-index:300; background:var(--bg); color:var(--text); display:flex; flex-direction:column;
+  padding:max(1.25rem,env(safe-area-inset-top)) 1.5rem max(1.5rem,env(safe-area-inset-bottom)); opacity:0; pointer-events:none; transition:opacity 300ms var(--ease); }
+.intro.show{ opacity:1; pointer-events:auto; }
+.intro-top{ display:flex; justify-content:flex-end; min-height:2.5rem; }
+.intro-skip{ border:0; background:none; color:var(--muted); font:inherit; font-weight:700; padding:.5rem .75rem; border-radius:var(--r-pill); }
+.intro-view{ flex:1; overflow:hidden; position:relative; }
+.intro-track{ display:flex; height:100%; transition:transform 450ms var(--ease); }
+.intro-slide{ flex:0 0 100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 .5rem; }
+.intro-img{ width:min(76vw,19rem); height:auto; margin-bottom:1.5rem; }
+.intro-art{ width:9.5rem; height:9.5rem; border-radius:2.6rem; background:var(--surface); border:1px solid var(--line); display:grid; place-items:center; margin-bottom:2rem; box-shadow:var(--shadow); }
+.intro-art svg{ width:4.6rem; height:4.6rem; }
+.intro-art.logo{ background:var(--accent); color:var(--on-accent); }
+.intro-slide h2{ margin:0 0 .75rem; font-size:1.9rem; font-weight:800; letter-spacing:-.02em; }
+.intro-slide p{ margin:0; color:var(--muted); line-height:1.6; max-width:20rem; font-size:1.05rem; }
+.intro-bottom{ display:flex; flex-direction:column; align-items:center; gap:1.25rem; }
+.intro-dots{ display:flex; gap:.5rem; }
+.intro-dots i{ width:.5rem; height:.5rem; border-radius:50%; background:var(--surface-3); transition:all 300ms var(--ease); }
+.intro-dots i.on{ width:1.6rem; border-radius:1rem; background:var(--accent); }
+.intro-bottom .btn{ width:100%; max-width:24rem; min-height:3.5rem; font-size:1.05rem; }
+
+/* ---- sticky note ---- */
+.note-wrap{ position:fixed; inset:0; z-index:250; display:grid; place-items:center; padding:1.5rem; background:rgb(0 0 0/.5);
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity 250ms var(--ease); }
+.note-wrap.show{ opacity:1; pointer-events:auto; }
+.note{ position:relative; width:100%; max-width:21rem; aspect-ratio:800/1100; transform:rotate(-2deg) translateY(2.5rem) scale(.92); opacity:0;
+  transition:transform 500ms cubic-bezier(.2,.9,.3,1.25),opacity 300ms; }
+.note-wrap.show .note{ transform:rotate(-2deg); opacity:1; }
+.note-img{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; user-select:none; }
+.note-body{ position:absolute; left:15%; right:14%; top:17%; bottom:22%; display:flex; flex-direction:column; justify-content:center; color:#3B3217; }
+.note-tag{ font-weight:800; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; opacity:.6; margin-bottom:.6rem; }
+.note-stat{ align-self:flex-start; display:inline-flex; align-items:center; gap:.4rem; font-weight:800; font-size:1.05rem; padding:.3rem .8rem; border-radius:9999rem; background:rgb(59 50 23/.1); margin-bottom:.9rem; }
+.note-stat svg{ width:1.05rem; height:1.05rem; }
+.note-msg{ font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive; font-size:1.5rem; line-height:1.22; font-weight:700; margin:0 0 .9rem; }
+.note-btn{ border:0; background:#3B3217; color:#FFE680; font:inherit; font-weight:800; padding:.65rem 1.2rem; border-radius:9999rem; width:100%; }
+@media (prefers-reduced-motion:reduce){ .intro-track,.note,.note-wrap{ transition:none; } }
 .toast{
   position:fixed; left:50%; z-index:90;
   bottom:calc(6.5rem + env(safe-area-inset-bottom,0px));
@@ -681,6 +717,49 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
   </nav>
 
 <div class="toast" id="toast"></div>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-top"><button class="intro-skip" id="introSkip">Skip</button></div>
+  <div class="intro-view">
+    <div class="intro-track" id="introTrack">
+      <div class="intro-slide">
+        <img class="intro-img" src="img/intro-1.png" alt="" width="720" height="720" decoding="async">
+        <h2>Welcome to Dial</h2>
+        <p>A calm little place to count the hours you study. Nothing to set up, just start.</p>
+      </div>
+      <div class="intro-slide">
+        <img class="intro-img" src="img/intro-2.png" alt="" width="720" height="720" decoding="async">
+        <h2>Stopwatch or countdown</h2>
+        <p>Count up when you just sit down to study, or set a fixed time like 25 minutes and let it run.</p>
+      </div>
+      <div class="intro-slide">
+        <img class="intro-img" src="img/intro-3.png" alt="" width="720" height="720" decoding="async">
+        <h2>Sounds that help you focus</h2>
+        <p>Pick a background sound and a gentle reminder so you remember to take a break.</p>
+      </div>
+      <div class="intro-slide">
+        <img class="intro-img" src="img/intro-4.png" alt="" width="720" height="720" decoding="async">
+        <h2>Watch your weeks add up</h2>
+        <p>Dial compares each week with the last one. Everything stays on your phone, and it works offline too.</p>
+      </div>
+    </div>
+  </div>
+  <div class="intro-bottom">
+    <div class="intro-dots" id="introDots"><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="btn primary" id="introNext">Next</button>
+  </div>
+</div>
+<div class="note-wrap" id="noteWrap" aria-hidden="true">
+  <div class="note" role="dialog" aria-modal="true" aria-label="A note for you">
+    <img class="note-img" id="noteImg" src="img/note-up.png" alt="" width="800" height="1100" decoding="async">
+    <div class="note-body">
+      <div class="note-tag">A note for you</div>
+      <div class="note-stat" id="noteStat"></div>
+      <p class="note-msg" id="noteMsg"></p>
+      <button class="note-btn" id="noteBtn">Got it</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (function(){
@@ -1983,6 +2062,128 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
   }
 
   /* ==================== INIT ==================== */
+  /* ==================== INTRO + WEEKLY NOTE ==================== */
+  const INTRO_KEY = "dial.intro", NOTE_KEY = "dial.note";
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  const NOTES_UP = [
+    "You're {t} ahead of last week already. Not bad at all. Just keep this pace, no need to rush.",
+    "{t} more than last week and the week isn't even over. Honestly, proud of you.",
+    "Last week's you would be impressed. You're {t} up. Keep showing up.",
+    "{t} ahead. That didn't happen by luck, you actually sat down and did it. A bit more today?",
+    "This week is beating the last one by {t}. Drink some water, then keep going.",
+    "You're {t} up on last week. Small days add up, and yours are adding up."
+  ];
+  const NOTES_DOWN = [
+    "You're {t} behind last week, but the week isn't over. One good session today covers most of it.",
+    "Slow weeks happen. It's only {t} to catch up, start with 25 minutes.",
+    "Don't stress about the {t} gap. Open the timer, begin, and the rest follows.",
+    "Last week was bigger, yes. But you're here again and that counts. {t} to go.",
+    "Behind by {t}. Okay. Today is still empty though, so fill a little of it.",
+    "Rough week so far? {t} gets you level. Pick one subject and start small."
+  ];
+
+  function dayOfYear(d){ return Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000); }
+
+  const HOUR_KEY = "dial.note.last", IDX_KEY = "dial.note.idx", HOUR_MS = 3600000;
+  const NOTES_HOUR = [
+    "Hey, an hour just went by. Stretch your back, drink some water, then get back to it.",
+    "Quick check: is your phone face down? Good. A little more, then.",
+    "You don't have to feel motivated. Just open the book and read one page.",
+    "Another hour gone. Make the next one a tiny bit better than this one.",
+    "Eyes tired? Look at something far away for twenty seconds, then carry on.",
+    "Nobody studies perfectly. You're sitting here trying, and that's honestly the whole thing.",
+    "Tiny progress still counts. One more topic, then take a proper break.",
+    "Remember why you started this. Keep that reason somewhere you can see it.",
+    "Sit up straight. Okay. Now do the next ten minutes properly.",
+    "The hardest part was starting, and you already did that. The rest is just repeating it.",
+    "Take one deep breath. You're doing better than you think.",
+    "Future you is going to be glad you spent this hour like this."
+  ];
+  let notePending = false;
+  function noteBusy(){ return notePending || $("#noteWrap").classList.contains("show") || $("#intro").classList.contains("show"); }
+
+  function noteOpen(img, statHtml, msg, delay, onClose){
+    const wrap = $("#noteWrap");
+    $("#noteImg").src = img; $("#noteStat").innerHTML = statHtml; $("#noteMsg").textContent = msg;
+    notePending = true;
+    setTimeout(() => { notePending = false; wrap.classList.add("show"); wrap.setAttribute("aria-hidden","false"); }, delay);
+    const close = () => { wrap.classList.remove("show"); wrap.setAttribute("aria-hidden","true"); if(onClose) onClose(); };
+    $("#noteBtn").onclick = close;
+    wrap.onclick = e => { if(e.target === wrap) close(); };
+  }
+
+  function showNote(){
+    if(lsGet(NOTE_KEY) === dayKey(new Date())) return;
+    if(noteBusy()) return;
+    const cur = monthWeek(new Date());
+    const thisT = monthWeekTotal(cur), lastT = monthWeekTotal(prevMonthWeek(cur));
+    const diff = thisT - lastT;
+    if(Math.abs(diff) <= 60) return;
+    const up = diff > 0, pool = up ? NOTES_UP : NOTES_DOWN;
+    const t = fmtDur(Math.abs(diff));
+    const ico = up
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>+'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>-';
+    lsSet(HOUR_KEY, String(Date.now()));
+    noteOpen(up ? "img/note-up.png" : "img/note-down.png", ico + t + " vs last week",
+      pool[dayOfYear(new Date()) % pool.length].replace("{t}", t), 700,
+      () => lsSet(NOTE_KEY, dayKey(new Date())));
+  }
+
+  /* a short motivational note every hour while Dial is open */
+  function hourlyTick(){
+    if(document.visibilityState !== "visible" || noteBusy()) return;
+    const last = Number(lsGet(HOUR_KEY) || 0);
+    if(!last){ lsSet(HOUR_KEY, String(Date.now())); return; }
+    if(Date.now() - last < HOUR_MS) return;
+    lsSet(HOUR_KEY, String(Date.now()));
+    const i = Number(lsGet(IDX_KEY) || 0) % NOTES_HOUR.length;
+    lsSet(IDX_KEY, String(i + 1));
+    const today = S.log[dayKey(new Date())] || 0;
+    noteOpen("img/note-up.png", today > 0 ? "Today: " + fmtDur(today) : "Hourly check-in", NOTES_HOUR[i], 150);
+  }
+  let hourlyOn = false;
+  function startHourly(){
+    if(hourlyOn) return; hourlyOn = true;
+    setTimeout(hourlyTick, 3000);
+    setInterval(hourlyTick, 30000);
+    document.addEventListener("visibilitychange", hourlyTick);
+  }
+
+  function bindIntro(){
+    const intro = $("#intro");
+    if(lsGet(INTRO_KEY) === "1"){ showNote(); startHourly(); return; }
+    const track = $("#introTrack"), dots = $$("#introDots i"), next = $("#introNext");
+    const last = dots.length - 1;
+    let idx = 0;
+    function go(n){
+      idx = Math.max(0, Math.min(last, n));
+      track.style.transform = "translateX(" + (-idx * 100) + "%)";
+      dots.forEach((d,i) => d.classList.toggle("on", i === idx));
+      next.textContent = idx === last ? "Get started" : "Next";
+      $("#introSkip").style.visibility = idx === last ? "hidden" : "visible";
+    }
+    function finish(){
+      lsSet(INTRO_KEY, "1");
+      lsSet(HOUR_KEY, String(Date.now()));
+      intro.classList.remove("show"); intro.setAttribute("aria-hidden","true");
+      startHourly();
+    }
+    next.addEventListener("click", () => idx === last ? finish() : go(idx + 1));
+    $("#introSkip").addEventListener("click", finish);
+    let sx = null;
+    intro.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, {passive:true});
+    intro.addEventListener("touchend", e => {
+      if(sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if(Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
+    }, {passive:true});
+    go(0);
+    intro.classList.add("show"); intro.setAttribute("aria-hidden","false");
+  }
+
   function init(){
     loadState();
 
@@ -2127,7 +2328,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindLifecycle(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); });
+  document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindLifecycle(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); bindIntro(); });
 })();
 </script>
 <div class="upd" id="updPop" role="dialog" aria-modal="true" aria-labelledby="updTitle" aria-hidden="true">
