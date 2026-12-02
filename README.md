@@ -70,6 +70,18 @@ Long sessions make it easy to forget to move. Dial can play a short sound at an 
 - Choose how long it plays, from 1 to 30 seconds.
 - Turn it off with one switch if you do not want it.
 
+### Target planner
+
+A planner for your study goals, drawn as a clean poster you can keep or share.
+
+- **Set it up once.** Enter a heading (for example "Target - 1st Paper"), a phase, and a start date. The date can be today's date automatically, or any custom date.
+- **Add your subjects.** For each one, write the chapter and how many lectures it has. You can add or remove subjects whenever you like.
+- **Generate.** Dial draws the plan as an image: a table with a numbered box for every lecture, plus a summary of chapters done, lectures done and overall progress.
+- **Tick as you go.** Tap a lecture box to mark it done, tap again to undo. On small screens the first tap zooms in so you do not hit the wrong box.
+- **Completed chapters.** When every lecture in a chapter is ticked, the chapter moves to a Completed list underneath. You can reopen it if you ticked by mistake.
+- **Save the image.** One tap downloads the poster as a PNG.
+- **Follows your theme.** The poster switches between light and dark along with the app.
+
 ### Everything else
 
 - **Light and dark theme.** It follows your device by default, and you can switch manually.
@@ -84,7 +96,7 @@ The Settings page keeps you in control of what is saved.
 
 - **Storage overview** shows how many days you have studied, your total time, your **average time per day**, and how much space the data uses. The average only counts days you actually studied, so days off do not pull it down.
 - **Keep today only** erases every earlier day and keeps today's time. It is handy when you want a fresh start without losing what you did today. It asks for a second tap to confirm.
-- **Delete data** erases everything, including today, in case you want to start completely clean.
+- **Delete data** erases everything, including today and your target plan, in case you want to start completely clean.
 
 <br>
 
@@ -131,6 +143,7 @@ dial/
 ├── icon-512.png
 ├── icon-maskable-512.png
 ├── apple-touch-icon.png
+├── img/                    intro and sticky-note artwork
 └── assets/                 images used in this README
 ```
 

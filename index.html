@@ -466,6 +466,43 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 .note-msg{ font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive; font-size:1.5rem; line-height:1.22; font-weight:700; margin:0 0 .9rem; }
 .note-btn{ border:0; background:#3B3217; color:#FFE680; font:inherit; font-weight:800; padding:.65rem 1.2rem; border-radius:9999rem; width:100%; }
 @media (prefers-reduced-motion:reduce){ .intro-track,.note,.note-wrap{ transition:none; } }
+/* ---- target planner ---- */
+.tg-head{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+.tg-tools{ display:flex; gap:.5rem; flex-wrap:wrap; }
+.tg-tools .chip{ min-height:2.25rem; padding:.35rem 1rem; display:inline-flex; align-items:center; gap:.4rem; }
+.tg-tools .chip svg{ width:1.05rem; height:1.05rem; }
+.tg-poster{ padding:.9rem; gap:.75rem; }
+.tg-poster .tg-head{ padding:0 .35rem; }
+.tp-canvas{ display:block; width:100%; height:auto; border-radius:1.25rem; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.tg-hint{ margin:0; color:var(--muted); font-size:.9rem; line-height:1.5; }
+.tg-empty{ text-align:center; padding:1.25rem .5rem; }
+.tg-empty b{ display:block; font-size:1.1rem; margin-bottom:.35rem; }
+.tg-body[hidden]{ display:none; }
+.tg-two{ display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.tg-rows{ display:flex; flex-direction:column; gap:.75rem; }
+.tg-row{ display:grid; grid-template-columns:1fr 6rem 3rem; gap:.5rem; padding:.75rem; border-radius:var(--r-row); background:var(--surface-2); }
+.tg-row input{ background:var(--surface); }
+.tg-row .tg-sub{ grid-column:1/-1; }
+.tg-f{ display:flex; flex-direction:column; gap:.2rem; min-width:0; }
+.tg-f>span{ font-size:.72rem; font-weight:700; color:var(--muted); padding-left:.9rem; letter-spacing:.02em; }
+.tg-row{ align-items:end; }
+.tg-x{ border:0; border-radius:var(--r-pill); background:var(--surface); color:var(--muted); font:inherit; font-weight:800; display:grid; place-items:center; min-height:3rem; padding:0 .5rem; }
+.tg-x svg{ width:1.2rem; height:1.2rem; }
+.tg-x.arm{ background:var(--accent); color:var(--on-accent); font-size:.8rem; }
+.tg-seg{ width:100%; }
+.tg-seg .seg-btn{ flex:1; }
+.tg-datebox{ padding:.75rem 1.25rem; border-radius:var(--r-pill); background:var(--surface-2); font-weight:700; text-align:center; }
+.tg-done{ display:flex; flex-wrap:wrap; align-items:center; gap:.6rem .75rem; padding:.7rem .75rem .7rem .7rem; border-radius:var(--r-row); background:var(--surface-2); }
+.tg-tick{ flex:0 0 auto; width:2.5rem; height:2.5rem; border-radius:50%; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; }
+.tg-tick svg{ width:1.25rem; height:1.25rem; }
+.tg-done-t{ flex:1 1 8rem; min-width:0; }
+.tg-done-t b{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tg-done-t span{ color:var(--muted); font-size:.85rem; }
+.tg-done .chip{ min-height:2.25rem; padding:.3rem .9rem; }
+.tg-stats{ grid-template-columns:repeat(3,1fr); }
+.tg-stats .dash-stat{ padding:.85rem .9rem; }
+.tg-stats .num{ font-size:1.35rem; }
+.tg-count{ min-width:2rem; height:2rem; padding:0 .6rem; border-radius:var(--r-pill); background:var(--accent); color:var(--on-accent); display:inline-grid; place-items:center; font-weight:800; font-size:.9rem; }
 .toast{
   position:fixed; left:50%; z-index:90;
   bottom:calc(6.5rem + env(safe-area-inset-bottom,0px));
@@ -623,6 +660,59 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       </div>
     </section>
 
+    <section class="view" id="view-target" role="tabpanel" aria-labelledby="tab-target">
+      <div class="grid">
+
+        <div class="card wide tg-poster" id="tgPosterCard" hidden>
+          <div class="tg-head">
+            <h2 id="tgTitle">Target</h2>
+            <button class="chip" id="tgSave" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Save
+            </button>
+          </div>
+          <canvas class="tp-canvas" id="tgCanvas" aria-label="Target poster. Tap a lecture box to tick it."></canvas>
+        </div>
+
+        <div class="card wide" id="tgPlanCard">
+          <div class="tg-head">
+            <h2>Plan</h2>
+            <button class="chip" id="tgToggle" type="button">Hide</button>
+          </div>
+          <div class="tg-body" id="tgBody">
+            <div class="tg-two">
+              <div class="field"><label for="tgHeading">Heading</label><input type="text" id="tgHeading" placeholder="Target - 1st Paper" maxlength="40" autocomplete="off"></div>
+              <div class="field"><label for="tgPhase">Phase</label><input type="text" id="tgPhase" placeholder="P-1" maxlength="16" autocomplete="off"></div>
+            </div>
+            <div class="field" style="margin-top:.75rem">
+              <label>Start date</label>
+              <div class="seg tg-seg" id="tgDateSeg" role="group" aria-label="Start date">
+                <button class="seg-btn active" type="button" data-m="auto">Auto (today)</button>
+                <button class="seg-btn" type="button" data-m="custom">Custom</button>
+              </div>
+              <input type="date" id="tgDate" style="margin-top:.5rem" hidden aria-label="Custom start date">
+            </div>
+            <div class="field" style="margin-top:.75rem">
+              <label>Subjects</label>
+              <div class="tg-rows" id="tgRows"></div>
+            </div>
+            <div class="row" style="margin-top:.9rem">
+              <button class="btn" id="tgAdd" type="button">+ Add subject</button>
+              <button class="btn primary" id="tgGen" type="button">Generate</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card wide" id="tgDoneCard" hidden>
+          <div class="tg-head">
+            <h2>Completed</h2>
+            <span class="tg-count" id="tgDoneCount">0</span>
+          </div>
+          <div class="tg-rows" id="tgDoneList"></div>
+        </div>
+
+      </div>
+    </section>
+
     <section class="view" id="view-sound" role="tabpanel" aria-labelledby="tab-sound">
       <div class="grid">
         <div class="card wide">
@@ -705,6 +795,10 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     <button class="tab" role="tab" id="tab-board" aria-controls="view-board" aria-selected="false" data-view="board">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="4" height="7" rx="1.3"/><rect x="10" y="8" width="4" height="12" rx="1.3"/><rect x="16" y="4" width="4" height="16" rx="1.3"/></svg>
       <span>Board</span>
+    </button>
+    <button class="tab" role="tab" id="tab-target" aria-controls="view-target" aria-selected="false" data-view="target">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg>
+      <span>Target</span>
     </button>
     <button class="tab" role="tab" id="tab-sound" aria-controls="view-sound" aria-selected="false" data-view="sound">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/></svg>
@@ -1945,6 +2039,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
         $$(".view").forEach(v => v.classList.remove("active"));
         $("#view-" + tab.dataset.view).classList.add("active");
         if(tab.dataset.view === "settings") renderSettings();
+        if(tab.dataset.view === "target") tgRenderAll();
         if(tab.dataset.view === "timer"){ renderWeek(); snapWeek(); }
       });
     });
@@ -2285,6 +2380,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
         keys.forEach(k => localStorage.removeItem(k));
       }catch(e){}
       S = JSON.parse(JSON.stringify(DEFAULTS));
+      tgReset();
       disarm();
       remAcc = 0; renderReminder();
       renderTracker(); renderBoard(); renderSettings();
@@ -2328,7 +2424,367 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindLifecycle(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); bindIntro(); });
+  /* ==================== TARGET PLANNER ==================== */
+  const TG_KEY = "mentis.target.v1";
+  const TG_FONT = 'Manrope, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  function tgId(){ return Math.random().toString(36).slice(2, 9); }
+  function tgDefault(){
+    return {
+      heading: "Target", phase: "P-1", dateMode: "auto", date: "", autoDate: "", generated: false,
+      rows: [
+        { id: tgId(), subject: "Physics",   chapter: "1", lectures: 10, ticks: [] },
+        { id: tgId(), subject: "Chemistry", chapter: "1", lectures: 10, ticks: [] },
+        { id: tgId(), subject: "Biology",   chapter: "1", lectures: 10, ticks: [] }
+      ],
+      completed: []
+    };
+  }
+  let TG = tgDefault(), tgOpen = true, tgHits = [];
+
+  function tgLoad(){
+    try{
+      const raw = localStorage.getItem(TG_KEY);
+      if(raw){
+        const p = JSON.parse(raw), d = tgDefault();
+        TG = Object.assign(d, p);
+        TG.rows = Array.isArray(p.rows) ? p.rows : [];
+        TG.completed = Array.isArray(p.completed) ? p.completed : [];
+        TG.rows.forEach(r => { r.id = r.id || tgId(); r.ticks = Array.isArray(r.ticks) ? r.ticks : []; });
+      }
+    }catch(e){}
+    tgOpen = !TG.generated;
+  }
+  function tgSave(){ try{ localStorage.setItem(TG_KEY, JSON.stringify(TG)); }catch(e){} }
+  function tgReset(){ TG = tgDefault(); tgOpen = true; tgRenderAll(); }
+
+  function tgActive(){ return TG.rows.filter(r => String(r.subject || "").trim() && Number(r.lectures) >= 1); }
+  function tgDateStr(){
+    const iso = TG.dateMode === "custom" && TG.date ? TG.date : (TG.autoDate || dayKey(new Date()));
+    const p = iso.split("-");
+    return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : iso;
+  }
+  function tgTotals(){
+    const act = tgActive();
+    let done = 0, total = 0;
+    act.forEach(r => { done += Math.min(r.ticks.length, r.lectures); total += Number(r.lectures); });
+    TG.completed.forEach(c => { done += Number(c.lectures); total += Number(c.lectures); });
+    return { chDone: TG.completed.length, chAll: TG.completed.length + act.length, done, total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+
+  /* ---- theme colours for the poster ---- */
+  function tgPal(){
+    const cs = getComputedStyle(document.documentElement);
+    const parse = n => {
+      const v = cs.getPropertyValue(n).trim();
+      let m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      if(m){ let h = m[1]; if(h.length === 3) h = h.split("").map(x => x + x).join(""); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); }
+      m = v.match(/(\d+)[\s,]+(\d+)[\s,]+(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : [128,128,128];
+    };
+    const bg = parse("--c-bg"), surf = parse("--c-surface"), text = parse("--c-text"), acc = parse("--c-accent"), on = parse("--c-on-accent");
+    const rgb = a => "rgb(" + a.join(",") + ")";
+    const mix = (a, b, t) => rgb([0,1,2].map(i => Math.round(a[i] * t + b[i] * (1 - t))));
+    return { bg: rgb(bg), surf: rgb(surf), text: rgb(text), acc: rgb(acc), on: rgb(on),
+      s2: mix(text, surf, .07), s3: mix(text, surf, .14), muted: mix(text, surf, .55), line: mix(text, surf, .30), strong: mix(text, surf, .92) };
+  }
+
+  /* ---- poster drawing ---- */
+  function tgRenderPoster(){
+    const cv = $("#tgCanvas");
+    if(!cv || !TG.generated) return;
+    const pal = tgPal(), K = 2, W = 1080, M = 56;
+    const rows = tgActive(), tot = tgTotals();
+    const colW = [64, 224, 142], tableW = W - 2 * M, lecW = tableW - colW[0] - colW[1] - colW[2];
+    const pad = 22, gap = 10, per = 6, box = Math.floor((lecW - 2 * pad - (per - 1) * gap) / per);
+    const headH = 84, tableTop = 456;
+    const rowHs = rows.map(r => { const n = Math.ceil(r.lectures / per); return Math.max(168, 52 + n * box + (n - 1) * gap); });
+    const bodyH = rows.length ? rowHs.reduce((a, b) => a + b, 0) : 280;
+    const H = tableTop + headH + bodyH + 130;
+
+    cv.width = W * K; cv.height = H * K;
+    const c = cv.getContext("2d");
+    c.setTransform(K, 0, 0, K, 0, 0);
+    tgHits = [];
+
+    const rp = (x, y, w, h, r) => {
+      const R = Array.isArray(r) ? r : [r, r, r, r];
+      c.beginPath();
+      c.moveTo(x + R[0], y); c.lineTo(x + w - R[1], y); c.arcTo(x + w, y, x + w, y + R[1], R[1]);
+      c.lineTo(x + w, y + h - R[2]); c.arcTo(x + w, y + h, x + w - R[2], y + h, R[2]);
+      c.lineTo(x + R[3], y + h); c.arcTo(x, y + h, x, y + h - R[3], R[3]);
+      c.lineTo(x, y + R[0]); c.arcTo(x, y, x + R[0], y, R[0]); c.closePath();
+    };
+    const fit = (str, size, weight, maxW) => {
+      let sz = size;
+      c.font = weight + " " + sz + "px " + TG_FONT;
+      while(c.measureText(str).width > maxW && sz > 14){ sz -= 2; c.font = weight + " " + sz + "px " + TG_FONT; }
+      return sz;
+    };
+    const T = (str, x, y, size, weight, color, align, maxW) => {
+      c.fillStyle = color; c.textAlign = align || "left"; c.textBaseline = "middle";
+      if(maxW) size = fit(str, size, weight, maxW); else c.font = weight + " " + size + "px " + TG_FONT;
+      c.fillText(str, x, y);
+    };
+    const spaced = (px, fn) => { if("letterSpacing" in c) c.letterSpacing = px + "px"; fn(); if("letterSpacing" in c) c.letterSpacing = "0px"; };
+
+    /* background + sheet */
+    c.fillStyle = pal.bg; c.fillRect(0, 0, W, H);
+    rp(16, 16, W - 32, H - 32, 46); c.fillStyle = pal.surf; c.fill();
+    c.lineWidth = 2; c.strokeStyle = pal.line; c.stroke();
+
+    /* title + sub line */
+    const title = (TG.heading || "Target").trim().toUpperCase();
+    spaced(3, () => T(title, W / 2, 120, 62, 800, pal.text, "center", tableW));
+    T("Start \u2192 " + tgDateStr(), M, 192, 32, 700, pal.strong, "left", 520);
+    const phase = (TG.phase || "").trim();
+    if(phase) T(/^phase/i.test(phase) ? phase : "Phase - " + phase, W - M, 192, 32, 700, pal.strong, "right", 420);
+    c.fillStyle = pal.strong; c.fillRect(M, 228, tableW, 3);
+
+    /* summary panel */
+    const py = 262, ph = 160;
+    rp(M, py, tableW, ph, 38); c.fillStyle = pal.s2; c.fill();
+    const cols = [[tot.chDone + " / " + tot.chAll, "CHAPTERS DONE"], [tot.done + " / " + tot.total, "LECTURES"], [tot.pct + "%", "PROGRESS"]];
+    cols.forEach((col, i) => {
+      const cx = M + tableW * (2 * i + 1) / 6;
+      T(col[0], cx, py + 52, 50, 800, pal.text, "center", tableW / 3 - 24);
+      spaced(2, () => T(col[1], cx, py + 94, 21, 700, pal.muted, "center", tableW / 3 - 24));
+    });
+    rp(M + 40, py + 124, tableW - 80, 12, 6); c.fillStyle = pal.s3; c.fill();
+    if(tot.pct > 0){ rp(M + 40, py + 124, Math.max(12, (tableW - 80) * tot.pct / 100), 12, 6); c.fillStyle = pal.acc; c.fill(); }
+
+    /* table frame */
+    const tH = headH + bodyH, bw = 3;
+    c.save();
+    rp(M, tableTop, tableW, tH, 30); c.clip();
+    c.fillStyle = pal.s2; c.fillRect(M, tableTop, tableW, headH);
+    c.restore();
+    const xs = [M, M + colW[0], M + colW[0] + colW[1], M + colW[0] + colW[1] + colW[2], M + tableW];
+    const heads = ["#", "SUBJECT", "CHAPTER", "LECTURES"];
+    heads.forEach((h, i) => spaced(2, () => T(h, (xs[i] + xs[i + 1]) / 2, tableTop + headH / 2, 26, 800, pal.text, "center", xs[i + 1] - xs[i] - 12)));
+    c.strokeStyle = pal.line; c.lineWidth = bw;
+    c.beginPath();
+    for(let i = 1; i < 4; i++){ c.moveTo(xs[i], tableTop); c.lineTo(xs[i], tableTop + tH); }
+    c.moveTo(M, tableTop + headH); c.lineTo(M + tableW, tableTop + headH);
+    let yy = tableTop + headH;
+    rowHs.forEach((h, i) => { yy += h; if(i < rowHs.length - 1){ c.moveTo(M, yy); c.lineTo(M + tableW, yy); } });
+    c.stroke();
+    rp(M, tableTop, tableW, tH, 30); c.lineWidth = bw; c.strokeStyle = pal.line; c.stroke();
+
+    /* rows */
+    let y0 = tableTop + headH;
+    rows.forEach((r, idx) => {
+      const h = rowHs[idx], mid = y0 + h / 2;
+      T(String(idx + 1), (xs[0] + xs[1]) / 2, mid, 30, 700, pal.muted, "center");
+      /* subject */
+      const sx = xs[1] + 22, sw = colW[1] - 44, nDone = Math.min(r.ticks.length, r.lectures);
+      const top = mid - 48;
+      T(String(r.subject).trim(), sx, top + 20, 40, 800, pal.text, "left", sw);
+      T(nDone + " / " + r.lectures + " lectures", sx, top + 58, 23, 600, pal.muted, "left", sw);
+      rp(sx, top + 84, sw, 10, 5); c.fillStyle = pal.s3; c.fill();
+      if(nDone > 0){ rp(sx, top + 84, Math.max(10, sw * nDone / r.lectures), 10, 5); c.fillStyle = pal.acc; c.fill(); }
+      /* chapter */
+      const ch = String(r.chapter || "-").trim() || "-", cw = colW[2] - 26, ccx = (xs[2] + xs[3]) / 2;
+      c.font = "800 56px " + TG_FONT;
+      if(c.measureText(ch).width <= cw){ T(ch, ccx, mid, 56, 800, pal.text, "center"); }
+      else{
+        const words = ch.split(/\s+/), lines = []; let cur = "";
+        c.font = "800 28px " + TG_FONT;
+        words.forEach(w => { const t = cur ? cur + " " + w : w; if(c.measureText(t).width <= cw || !cur) cur = t; else { lines.push(cur); cur = w; } });
+        if(cur) lines.push(cur);
+        const ls = lines.slice(0, 3), lh = 34, sy = mid - (ls.length - 1) * lh / 2;
+        ls.forEach((ln, i) => T(ln, ccx, sy + i * lh, 28, 800, pal.text, "center", cw));
+      }
+      /* lectures */
+      const lx = xs[3] + pad, ly = y0 + 26;
+      for(let n = 1; n <= r.lectures; n++){
+        const col = (n - 1) % per, rw = Math.floor((n - 1) / per);
+        const bx = lx + col * (box + gap), by = ly + rw * (box + gap), on = r.ticks.indexOf(n) >= 0;
+        rp(bx, by, box, box, 17);
+        if(on){ c.fillStyle = pal.acc; c.fill(); }
+        else { c.fillStyle = pal.surf; c.fill(); c.lineWidth = 3; c.strokeStyle = pal.line; c.stroke(); }
+        T(String(n), bx + box / 2, by + box / 2 + 1, n > 99 ? 22 : 28, 700, on ? pal.on : pal.text, "center");
+        tgHits.push({ id: r.id, n: n, x: bx - gap / 2, y: by - gap / 2, w: box + gap, h: box + gap });
+      }
+      y0 += h;
+    });
+
+    if(!rows.length){
+      const done = TG.completed.length > 0;
+      const cy = tableTop + headH + bodyH / 2;
+      c.beginPath(); c.arc(W / 2, cy - 40, 44, 0, Math.PI * 2); c.fillStyle = pal.acc; c.fill();
+      c.strokeStyle = pal.on; c.lineWidth = 8; c.lineCap = "round"; c.lineJoin = "round";
+      c.beginPath(); c.moveTo(W / 2 - 18, cy - 38); c.lineTo(W / 2 - 4, cy - 24); c.lineTo(W / 2 + 22, cy - 54); c.stroke();
+      T(done ? "All chapters complete" : "No subjects yet", W / 2, cy + 40, 40, 800, pal.text, "center", tableW - 60);
+      T(done ? "Add the next chapter from the plan." : "Add a subject from the plan.", W / 2, cy + 86, 26, 600, pal.muted, "center", tableW - 60);
+    }
+
+    /* footer */
+    const fy = tableTop + tH + 66;
+    const nowD = new Date(), upd = ("0" + nowD.getDate()).slice(-2) + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2) + "-" + nowD.getFullYear();
+    T("Updated " + upd, M, fy, 24, 600, pal.muted, "left");
+    /* brand mark */
+    const bx2 = W - M - 118, s = 40;
+    rp(bx2, fy - s / 2, s, s, 12); c.fillStyle = pal.acc; c.fill();
+    c.strokeStyle = pal.on; c.lineWidth = 4; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(bx2 + 14, fy - 10); c.lineTo(bx2 + 14, fy + 10); c.moveTo(bx2 + 14, fy - 10); c.lineTo(bx2 + 20, fy - 10);
+    c.arc(bx2 + 20, fy, 10, -Math.PI / 2, Math.PI / 2); c.lineTo(bx2 + 14, fy + 10); c.stroke();
+    T("Dial", bx2 + s + 12, fy + 1, 28, 800, pal.text, "left");
+
+  }
+
+  function tgRenderStats(){}
+
+  /* ---- editor ---- */
+  const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function esc(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  function tgRenderRows(){
+    $("#tgRows").innerHTML = TG.rows.map(r =>
+      '<div class="tg-row" data-id="' + r.id + '">' +
+        '<label class="tg-f tg-sub"><span>Subject</span><input type="text" data-f="subject" maxlength="30" value="' + esc(r.subject) + '"></label>' +
+        '<label class="tg-f"><span>Chapter</span><input type="text" data-f="chapter" maxlength="24" value="' + esc(r.chapter) + '"></label>' +
+        '<label class="tg-f"><span>Lectures</span><input type="number" data-f="lectures" min="1" max="60" inputmode="numeric" value="' + esc(r.lectures) + '"></label>' +
+        '<button class="tg-x" type="button" data-act="rm" aria-label="Remove subject">' + X_ICON + '</button>' +
+      '</div>').join("");
+  }
+
+  function tgRenderCompleted(){
+    $("#tgDoneCount").textContent = TG.completed.length;
+    $("#tgDoneCard").hidden = !TG.completed.length;
+    const list = $("#tgDoneList");
+    if(!TG.completed.length){ list.innerHTML = ""; return; }
+    const fmt = iso => { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : ""; };
+    list.innerHTML = TG.completed.slice().reverse().map(c =>
+      '<div class="tg-done" data-id="' + c.id + '">' +
+        '<span class="tg-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+        '<div class="tg-done-t"><b>' + esc(c.subject) + ' \u00b7 ' + esc(c.chapter || "-") + '</b><span>' + c.lectures + ' lectures \u00b7 ' + fmt(c.on) + '</span></div>' +
+        '<button class="chip" type="button" data-act="reopen">Reopen</button>' +
+        '<button class="tg-x" type="button" data-act="rmdone" aria-label="Remove">' + X_ICON + '</button>' +
+      '</div>').join("");
+  }
+
+  function tgRenderForm(){
+    if($("#tgHeading").value !== (TG.heading || "")) $("#tgHeading").value = TG.heading || "";
+    if($("#tgPhase").value !== (TG.phase || "")) $("#tgPhase").value = TG.phase || "";
+    $$("#tgDateSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.m === TG.dateMode));
+    const custom = TG.dateMode === "custom";
+    $("#tgDate").hidden = !custom;
+    if(custom) $("#tgDate").value = TG.date || dayKey(new Date());
+    $("#tgBody").hidden = !tgOpen;
+    $("#tgToggle").textContent = tgOpen ? "Hide" : "Edit";
+    $("#tgPosterCard").hidden = !TG.generated;
+    $("#tgTitle").textContent = (TG.heading || "Target").trim() || "Target";
+  }
+
+  function tgRenderAll(){
+    if(!$("#tgRows")) return;
+    tgRenderForm(); tgRenderRows(); tgRenderCompleted(); tgRenderStats(); tgRenderPoster();
+  }
+
+  /* ---- actions ---- */
+  function tgComplete(r){
+    TG.rows = TG.rows.filter(x => x.id !== r.id);
+    TG.completed.push({ id: r.id, subject: String(r.subject).trim(), chapter: String(r.chapter || "").trim(), lectures: Number(r.lectures), on: dayKey(new Date()) });
+    toast(String(r.subject).trim() + " chapter done");
+  }
+  function tgToggleLecture(id, n){
+    const r = TG.rows.find(x => x.id === id); if(!r) return;
+    const i = r.ticks.indexOf(n);
+    if(i >= 0) r.ticks.splice(i, 1); else r.ticks.push(n);
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    if(r.ticks.filter(t => t <= r.lectures).length >= Number(r.lectures)) tgComplete(r);
+    tgSave(); tgRenderCompleted(); tgRenderStats(); tgRenderPoster();
+  }
+
+  function tgArm(btn, run){
+    if(btn.classList.contains("arm")){ clearTimeout(btn._t); run(); return; }
+    btn.classList.add("arm"); btn._h = btn.innerHTML; btn.textContent = "Sure?";
+    btn._t = setTimeout(() => { btn.classList.remove("arm"); btn.innerHTML = btn._h; }, 2500);
+  }
+
+  function bindTarget(){
+    tgLoad();
+    tgRenderAll();
+    /* re-draw when the theme changes */
+    new MutationObserver(() => tgRenderPoster()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => tgRenderPoster());
+
+    $("#tgHeading").addEventListener("input", e => { TG.heading = e.target.value; tgSave(); tgRenderForm(); tgRenderPoster(); });
+    $("#tgPhase").addEventListener("input", e => { TG.phase = e.target.value; tgSave(); tgRenderPoster(); });
+    $("#tgDate").addEventListener("input", e => { TG.date = e.target.value; tgSave(); tgRenderPoster(); });
+    $$("#tgDateSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+      TG.dateMode = b.dataset.m;
+      if(TG.dateMode === "auto") TG.autoDate = dayKey(new Date());
+      if(TG.dateMode === "custom" && !TG.date) TG.date = dayKey(new Date());
+      tgSave(); tgRenderForm(); tgRenderPoster();
+    }));
+
+    $("#tgRows").addEventListener("input", e => {
+      const f = e.target.dataset.f; if(!f) return;
+      const row = e.target.closest(".tg-row"), r = TG.rows.find(x => x.id === row.dataset.id); if(!r) return;
+      if(f === "lectures"){
+        const n = parseInt(e.target.value, 10);
+        if(!isFinite(n)) return;
+        r.lectures = Math.max(1, Math.min(60, n));
+        r.ticks = r.ticks.filter(t => t <= r.lectures);
+      }else r[f] = e.target.value;
+      tgSave(); tgRenderStats(); tgRenderPoster();
+    });
+    $("#tgRows").addEventListener("click", e => {
+      const b = e.target.closest('[data-act="rm"]'); if(!b) return;
+      const id = b.closest(".tg-row").dataset.id;
+      tgArm(b, () => { TG.rows = TG.rows.filter(x => x.id !== id); tgSave(); tgRenderRows(); tgRenderStats(); tgRenderPoster(); });
+    });
+    $("#tgAdd").addEventListener("click", () => {
+      TG.rows.push({ id: tgId(), subject: "", chapter: "", lectures: 10, ticks: [] });
+      tgSave(); tgRenderRows();
+      const inputs = $$("#tgRows .tg-sub"); if(inputs.length) inputs[inputs.length - 1].focus();
+    });
+    $("#tgGen").addEventListener("click", () => {
+      if(!tgActive().length){ toast("Add at least one subject"); return; }
+      if(TG.dateMode === "auto" && !TG.autoDate) TG.autoDate = dayKey(new Date());
+      TG.generated = true; tgOpen = false; tgSave(); tgRenderAll();
+      $("#tgPosterCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("#tgToggle").addEventListener("click", () => { tgOpen = !tgOpen; tgRenderForm(); });
+
+    $("#tgDoneList").addEventListener("click", e => {
+      const b = e.target.closest("[data-act]"); if(!b) return;
+      const id = b.closest(".tg-done").dataset.id, c = TG.completed.find(x => x.id === id); if(!c) return;
+      if(b.dataset.act === "reopen"){
+        TG.completed = TG.completed.filter(x => x.id !== id);
+        const ticks = []; for(let i = 1; i < c.lectures; i++) ticks.push(i);
+        TG.rows.push({ id: c.id, subject: c.subject, chapter: c.chapter, lectures: c.lectures, ticks: ticks });
+        tgSave(); tgRenderAll(); toast("Chapter reopened");
+      }else{
+        tgArm(b, () => { TG.completed = TG.completed.filter(x => x.id !== id); tgSave(); tgRenderCompleted(); tgRenderStats(); tgRenderPoster(); });
+      }
+    });
+
+    /* tapping the poster */
+    $("#tgCanvas").addEventListener("click", e => {
+      const cv = e.currentTarget, rect = cv.getBoundingClientRect();
+      const fx = (e.clientX - rect.left) / rect.width, fy = (e.clientY - rect.top) / rect.height;
+      const x = fx * 1080, y = fy * (cv.height / cv.width * 1080);
+      const hit = tgHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+      if(!hit) return;
+      tgToggleLecture(hit.id, hit.n);
+    });
+    $("#tgSave").addEventListener("click", () => {
+      const cv = $("#tgCanvas");
+      cv.toBlob(b => {
+        if(!b) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "dial-target-" + dayKey(new Date()) + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast("Image saved");
+      }, "image/png");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){ init(); startNeedle(); bindDock(); bindLifecycle(); bindTheme(); bindSettings(); bindReminder(); bindWeek(); renderWeek(); bindTarget(); bindIntro(); });
 })();
 </script>
 <div class="upd" id="updPop" role="dialog" aria-modal="true" aria-labelledby="updTitle" aria-hidden="true">
