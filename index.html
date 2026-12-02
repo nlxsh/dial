@@ -489,6 +489,27 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 .tg-x{ border:0; border-radius:var(--r-pill); background:var(--surface); color:var(--muted); font:inherit; font-weight:800; display:grid; place-items:center; min-height:3rem; padding:0 .5rem; }
 .tg-x svg{ width:1.2rem; height:1.2rem; }
 .tg-x.arm{ background:var(--accent); color:var(--on-accent); font-size:.8rem; }
+.tg-ic{ flex:0 0 auto; width:2.75rem; height:2.75rem; padding:0; border:0; border-radius:50%; background:var(--surface); color:var(--muted); font:inherit; font-weight:800; font-size:.75rem; display:grid; place-items:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.tg-ic svg{ width:1.25rem; height:1.25rem; }
+.tg-ic.main{ background:var(--accent); color:var(--on-accent); }
+.tg-ic.arm{ width:auto; padding:0 .9rem; border-radius:var(--r-pill); background:var(--accent); color:var(--on-accent); }
+.tg-tbl-wrap{ margin:0 -.4rem; --tl:color-mix(in srgb,var(--text) 30%,var(--surface)); overflow:hidden; border-radius:1.25rem; border:2px solid var(--tl); background:var(--surface); }
+.tg-tbl{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:.9rem; }
+.tg-tbl th{ background:var(--surface-2); text-align:center; font-size:.58rem; font-weight:800; letter-spacing:.01em; text-transform:uppercase; color:var(--text); padding:.65rem .2rem; white-space:nowrap; overflow:hidden; }
+.tg-tbl th,.tg-tbl td{ border-right:2px solid var(--tl); border-bottom:2px solid var(--tl); }
+.tg-tbl th:last-child,.tg-tbl td:last-child{ border-right:0; }
+.tg-tbl tbody tr:last-child td{ border-bottom:0; }
+.tg-tbl td{ padding:.5rem .4rem; vertical-align:middle; text-align:center; }
+.tg-tbl td.n{ text-align:left; padding-left:.55rem; overflow:hidden; font-size:.88rem; }
+.tg-tbl td.n b{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tg-tbl td.n small{ display:block; color:var(--muted); font-size:.75rem; }
+.tg-tbl td.l{ font-weight:800; font-size:1rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tg-tbl td.d{ white-space:nowrap; color:var(--muted); font-size:.72rem; padding:.5rem .2rem; }
+.tg-tbl td.a{ white-space:nowrap; }
+.tg-tbl td.a{ padding:.4rem .2rem; }
+.tg-tbl td.a .tg-ic{ display:grid; width:2rem; height:2rem; margin:.15rem auto; }
+.tg-tbl td.a .tg-ic svg{ width:1rem; height:1rem; }
+.tg-tbl td.a .tg-ic.arm{ width:2rem; padding:0; font-size:1rem; }
 .tg-seg{ width:100%; }
 .tg-seg .seg-btn{ flex:1; }
 .tg-datebox{ padding:.75rem 1.25rem; border-radius:var(--r-pill); background:var(--surface-2); font-weight:700; text-align:center; }
@@ -664,13 +685,12 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       <div class="grid">
 
         <div class="card wide tg-poster" id="tgPosterCard" hidden>
-          <div class="tg-head">
-            <h2 id="tgTitle">Target</h2>
-            <button class="chip" id="tgSave" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Save
+          <div class="tg-head" style="justify-content:flex-end">
+            <button class="tg-ic main" id="tgSave" type="button" title="Save" aria-label="Save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
             </button>
           </div>
-          <canvas class="tp-canvas" id="tgCanvas" aria-label="Target poster. Tap a lecture box to tick it."></canvas>
+          <canvas class="tp-canvas" id="tgCanvas" aria-label="Target"></canvas>
         </div>
 
         <div class="card wide" id="tgPlanCard">
@@ -680,23 +700,22 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
           </div>
           <div class="tg-body" id="tgBody">
             <div class="tg-two">
-              <div class="field"><label for="tgHeading">Heading</label><input type="text" id="tgHeading" placeholder="Target - 1st Paper" maxlength="40" autocomplete="off"></div>
+              <div class="field"><label for="tgHeading">Title</label><input type="text" id="tgHeading" placeholder="Target" maxlength="40" autocomplete="off"></div>
               <div class="field"><label for="tgPhase">Phase</label><input type="text" id="tgPhase" placeholder="P-1" maxlength="16" autocomplete="off"></div>
             </div>
             <div class="field" style="margin-top:.75rem">
-              <label>Start date</label>
+              <label>Start</label>
               <div class="seg tg-seg" id="tgDateSeg" role="group" aria-label="Start date">
-                <button class="seg-btn active" type="button" data-m="auto">Auto (today)</button>
-                <button class="seg-btn" type="button" data-m="custom">Custom</button>
+                <button class="seg-btn active" type="button" data-m="auto">Today</button>
+                <button class="seg-btn" type="button" data-m="custom">Pick date</button>
               </div>
               <input type="date" id="tgDate" style="margin-top:.5rem" hidden aria-label="Custom start date">
             </div>
             <div class="field" style="margin-top:.75rem">
-              <label>Subjects</label>
               <div class="tg-rows" id="tgRows"></div>
             </div>
             <div class="row" style="margin-top:.9rem">
-              <button class="btn" id="tgAdd" type="button">+ Add subject</button>
+              <button class="btn" id="tgAdd" type="button">+ Subject</button>
               <button class="btn primary" id="tgGen" type="button">Generate</button>
             </div>
           </div>
@@ -797,8 +816,8 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       <span>Board</span>
     </button>
     <button class="tab" role="tab" id="tab-target" aria-controls="view-target" aria-selected="false" data-view="target">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg>
-      <span>Target</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v3.5M16 3v3.5M3.5 10h17"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="12" cy="14" r=".9" fill="currentColor"/><circle cx="16" cy="14" r=".9" fill="currentColor"/><circle cx="8" cy="17.2" r=".9" fill="currentColor"/><circle cx="12" cy="17.2" r=".9" fill="currentColor"/></svg>
+      <span>Planner</span>
     </button>
     <button class="tab" role="tab" id="tab-sound" aria-controls="view-sound" aria-selected="false" data-view="sound">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/></svg>
@@ -2468,7 +2487,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     let done = 0, total = 0;
     act.forEach(r => { done += Math.min(r.ticks.length, r.lectures); total += Number(r.lectures); });
     TG.completed.forEach(c => { done += Number(c.lectures); total += Number(c.lectures); });
-    return { chDone: TG.completed.length, chAll: TG.completed.length + act.length, done, total, pct: total ? Math.round(done / total * 100) : 0 };
+    return { subs: TG.completed.length + act.length, done, total, pct: total ? Math.round(done / total * 100) : 0 };
   }
 
   /* ---- theme colours for the poster ---- */
@@ -2497,9 +2516,10 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     const colW = [64, 224, 142], tableW = W - 2 * M, lecW = tableW - colW[0] - colW[1] - colW[2];
     const pad = 22, gap = 10, per = 6, box = Math.floor((lecW - 2 * pad - (per - 1) * gap) / per);
     const headH = 84, tableTop = 456;
+    const hasTitle = !!(TG.heading || "").trim(), sh = hasTitle ? 0 : 84;
     const rowHs = rows.map(r => { const n = Math.ceil(r.lectures / per); return Math.max(168, 52 + n * box + (n - 1) * gap); });
     const bodyH = rows.length ? rowHs.reduce((a, b) => a + b, 0) : 280;
-    const H = tableTop + headH + bodyH + 130;
+    const H = tableTop + headH + bodyH + 130 - sh;
 
     cv.width = W * K; cv.height = H * K;
     const c = cv.getContext("2d");
@@ -2532,9 +2552,10 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     rp(16, 16, W - 32, H - 32, 46); c.fillStyle = pal.surf; c.fill();
     c.lineWidth = 2; c.strokeStyle = pal.line; c.stroke();
 
+    c.save(); c.translate(0, -sh);
     /* title + sub line */
-    const title = (TG.heading || "Target").trim().toUpperCase();
-    spaced(3, () => T(title, W / 2, 120, 62, 800, pal.text, "center", tableW));
+    const title = (TG.heading || "").trim().toUpperCase();
+    if(hasTitle) spaced(3, () => T(title, W / 2, 120, 62, 800, pal.text, "center", tableW));
     T("Start \u2192 " + tgDateStr(), M, 192, 32, 700, pal.strong, "left", 520);
     const phase = (TG.phase || "").trim();
     if(phase) T(/^phase/i.test(phase) ? phase : "Phase - " + phase, W - M, 192, 32, 700, pal.strong, "right", 420);
@@ -2543,7 +2564,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     /* summary panel */
     const py = 262, ph = 160;
     rp(M, py, tableW, ph, 38); c.fillStyle = pal.s2; c.fill();
-    const cols = [[tot.chDone + " / " + tot.chAll, "CHAPTERS DONE"], [tot.done + " / " + tot.total, "LECTURES"], [tot.pct + "%", "PROGRESS"]];
+    const cols = [[String(tot.subs), "SUBJECTS"], [tot.done + " / " + tot.total, "LECTURES"], [tot.pct + "%", "DONE"]];
     cols.forEach((col, i) => {
       const cx = M + tableW * (2 * i + 1) / 6;
       T(col[0], cx, py + 52, 50, 800, pal.text, "center", tableW / 3 - 24);
@@ -2579,7 +2600,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       const sx = xs[1] + 22, sw = colW[1] - 44, nDone = Math.min(r.ticks.length, r.lectures);
       const top = mid - 48;
       T(String(r.subject).trim(), sx, top + 20, 40, 800, pal.text, "left", sw);
-      T(nDone + " / " + r.lectures + " lectures", sx, top + 58, 23, 600, pal.muted, "left", sw);
+      T(nDone + " / " + r.lectures, sx, top + 58, 23, 600, pal.muted, "left", sw);
       rp(sx, top + 84, sw, 10, 5); c.fillStyle = pal.s3; c.fill();
       if(nDone > 0){ rp(sx, top + 84, Math.max(10, sw * nDone / r.lectures), 10, 5); c.fillStyle = pal.acc; c.fill(); }
       /* chapter */
@@ -2603,7 +2624,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
         if(on){ c.fillStyle = pal.acc; c.fill(); }
         else { c.fillStyle = pal.surf; c.fill(); c.lineWidth = 3; c.strokeStyle = pal.line; c.stroke(); }
         T(String(n), bx + box / 2, by + box / 2 + 1, n > 99 ? 22 : 28, 700, on ? pal.on : pal.text, "center");
-        tgHits.push({ id: r.id, n: n, x: bx - gap / 2, y: by - gap / 2, w: box + gap, h: box + gap });
+        tgHits.push({ id: r.id, n: n, x: bx - gap / 2, y: by - gap / 2 - sh, w: box + gap, h: box + gap });
       }
       y0 += h;
     });
@@ -2614,14 +2635,14 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       c.beginPath(); c.arc(W / 2, cy - 40, 44, 0, Math.PI * 2); c.fillStyle = pal.acc; c.fill();
       c.strokeStyle = pal.on; c.lineWidth = 8; c.lineCap = "round"; c.lineJoin = "round";
       c.beginPath(); c.moveTo(W / 2 - 18, cy - 38); c.lineTo(W / 2 - 4, cy - 24); c.lineTo(W / 2 + 22, cy - 54); c.stroke();
-      T(done ? "All chapters complete" : "No subjects yet", W / 2, cy + 40, 40, 800, pal.text, "center", tableW - 60);
-      T(done ? "Add the next chapter from the plan." : "Add a subject from the plan.", W / 2, cy + 86, 26, 600, pal.muted, "center", tableW - 60);
+      T(done ? "All done" : "No subjects", W / 2, cy + 40, 40, 800, pal.text, "center", tableW - 60);
+      T(done ? "Tap Edit to add more" : "Tap Edit to add one", W / 2, cy + 86, 26, 600, pal.muted, "center", tableW - 60);
     }
 
     /* footer */
     const fy = tableTop + tH + 66;
     const nowD = new Date(), upd = ("0" + nowD.getDate()).slice(-2) + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2) + "-" + nowD.getFullYear();
-    T("Updated " + upd, M, fy, 24, 600, pal.muted, "left");
+    T(upd, M, fy, 24, 600, pal.muted, "left");
     /* brand mark */
     const bx2 = W - M - 118, s = 40;
     rp(bx2, fy - s / 2, s, s, 12); c.fillStyle = pal.acc; c.fill();
@@ -2629,6 +2650,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     c.beginPath(); c.moveTo(bx2 + 14, fy - 10); c.lineTo(bx2 + 14, fy + 10); c.moveTo(bx2 + 14, fy - 10); c.lineTo(bx2 + 20, fy - 10);
     c.arc(bx2 + 20, fy, 10, -Math.PI / 2, Math.PI / 2); c.lineTo(bx2 + 14, fy + 10); c.stroke();
     T("Dial", bx2 + s + 12, fy + 1, 28, 800, pal.text, "left");
+    c.restore();
 
   }
 
@@ -2644,7 +2666,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
         '<label class="tg-f tg-sub"><span>Subject</span><input type="text" data-f="subject" maxlength="30" value="' + esc(r.subject) + '"></label>' +
         '<label class="tg-f"><span>Chapter</span><input type="text" data-f="chapter" maxlength="24" value="' + esc(r.chapter) + '"></label>' +
         '<label class="tg-f"><span>Lectures</span><input type="number" data-f="lectures" min="1" max="60" inputmode="numeric" value="' + esc(r.lectures) + '"></label>' +
-        '<button class="tg-x" type="button" data-act="rm" aria-label="Remove subject">' + X_ICON + '</button>' +
+        '<button class="tg-x" type="button" data-act="rm" aria-label="Remove">' + X_ICON + '</button>' +
       '</div>').join("");
   }
 
@@ -2654,13 +2676,20 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     const list = $("#tgDoneList");
     if(!TG.completed.length){ list.innerHTML = ""; return; }
     const fmt = iso => { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : ""; };
-    list.innerHTML = TG.completed.slice().reverse().map(c =>
-      '<div class="tg-done" data-id="' + c.id + '">' +
-        '<span class="tg-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
-        '<div class="tg-done-t"><b>' + esc(c.subject) + ' \u00b7 ' + esc(c.chapter || "-") + '</b><span>' + c.lectures + ' lectures \u00b7 ' + fmt(c.on) + '</span></div>' +
-        '<button class="chip" type="button" data-act="reopen">Reopen</button>' +
-        '<button class="tg-x" type="button" data-act="rmdone" aria-label="Remove">' + X_ICON + '</button>' +
-      '</div>').join("");
+    const UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+    list.innerHTML = '<div class="tg-tbl-wrap"><table class="tg-tbl"><colgroup><col><col style="width:3.3rem"><col style="width:3.6rem"><col style="width:4.9rem"><col style="width:2.5rem"></colgroup><thead><tr><th>Subject</th><th>Chapter</th><th>Lecture</th><th>Date</th><th></th></tr></thead><tbody>' +
+      TG.completed.slice().reverse().map(c =>
+        '<tr class="tg-dr" data-id="' + c.id + '">' +
+          '<td class="n"><b>' + esc(c.subject) + '</b></td>' +
+          '<td class="l">' + esc(c.chapter || '-') + '</td>' +
+          '<td class="l">' + c.lectures + '</td>' +
+          '<td class="d">' + fmt(c.on) + '</td>' +
+          '<td class="a">' +
+            '<button class="tg-ic" type="button" data-act="reopen" title="Reopen" aria-label="Reopen">' + UNDO + '</button>' +
+            '<button class="tg-ic" type="button" data-act="rmdone" data-arm="\u2713" title="Remove" aria-label="Remove">' + X_ICON + '</button>' +
+          '</td>' +
+        '</tr>').join("") +
+      '</tbody></table></div>';
   }
 
   function tgRenderForm(){
@@ -2673,7 +2702,6 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     $("#tgBody").hidden = !tgOpen;
     $("#tgToggle").textContent = tgOpen ? "Hide" : "Edit";
     $("#tgPosterCard").hidden = !TG.generated;
-    $("#tgTitle").textContent = (TG.heading || "Target").trim() || "Target";
   }
 
   function tgRenderAll(){
@@ -2685,7 +2713,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
   function tgComplete(r){
     TG.rows = TG.rows.filter(x => x.id !== r.id);
     TG.completed.push({ id: r.id, subject: String(r.subject).trim(), chapter: String(r.chapter || "").trim(), lectures: Number(r.lectures), on: dayKey(new Date()) });
-    toast(String(r.subject).trim() + " chapter done");
+    toast(String(r.subject).trim() + " done");
   }
   function tgToggleLecture(id, n){
     const r = TG.rows.find(x => x.id === id); if(!r) return;
@@ -2698,7 +2726,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 
   function tgArm(btn, run){
     if(btn.classList.contains("arm")){ clearTimeout(btn._t); run(); return; }
-    btn.classList.add("arm"); btn._h = btn.innerHTML; btn.textContent = "Sure?";
+    btn.classList.add("arm"); btn._h = btn.innerHTML; btn.textContent = btn.dataset.arm || "Sure?";
     btn._t = setTimeout(() => { btn.classList.remove("arm"); btn.innerHTML = btn._h; }, 2500);
   }
 
@@ -2741,7 +2769,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
       const inputs = $$("#tgRows .tg-sub"); if(inputs.length) inputs[inputs.length - 1].focus();
     });
     $("#tgGen").addEventListener("click", () => {
-      if(!tgActive().length){ toast("Add at least one subject"); return; }
+      if(!tgActive().length){ toast("Add a subject"); return; }
       if(TG.dateMode === "auto" && !TG.autoDate) TG.autoDate = dayKey(new Date());
       TG.generated = true; tgOpen = false; tgSave(); tgRenderAll();
       $("#tgPosterCard").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2750,12 +2778,12 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 
     $("#tgDoneList").addEventListener("click", e => {
       const b = e.target.closest("[data-act]"); if(!b) return;
-      const id = b.closest(".tg-done").dataset.id, c = TG.completed.find(x => x.id === id); if(!c) return;
+      const id = b.closest(".tg-dr").dataset.id, c = TG.completed.find(x => x.id === id); if(!c) return;
       if(b.dataset.act === "reopen"){
         TG.completed = TG.completed.filter(x => x.id !== id);
         const ticks = []; for(let i = 1; i < c.lectures; i++) ticks.push(i);
         TG.rows.push({ id: c.id, subject: c.subject, chapter: c.chapter, lectures: c.lectures, ticks: ticks });
-        tgSave(); tgRenderAll(); toast("Chapter reopened");
+        tgSave(); tgRenderAll(); toast("Reopened");
       }else{
         tgArm(b, () => { TG.completed = TG.completed.filter(x => x.id !== id); tgSave(); tgRenderCompleted(); tgRenderStats(); tgRenderPoster(); });
       }
@@ -2779,7 +2807,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
         a.download = "dial-target-" + dayKey(new Date()) + ".png";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        toast("Image saved");
+        toast("Saved");
       }, "image/png");
     });
   }
