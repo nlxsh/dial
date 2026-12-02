@@ -2486,8 +2486,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     const act = tgActive();
     let done = 0, total = 0;
     act.forEach(r => { done += Math.min(r.ticks.length, r.lectures); total += Number(r.lectures); });
-    TG.completed.forEach(c => { done += Number(c.lectures); total += Number(c.lectures); });
-    return { subs: TG.completed.length + act.length, done, total, pct: total ? Math.round(done / total * 100) : 0 };
+    return { subs: act.length, done, total, pct: total ? Math.round(done / total * 100) : 0 };
   }
 
   /* ---- theme colours for the poster ---- */

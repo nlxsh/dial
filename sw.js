@@ -1,4 +1,4 @@
-const CACHE = 'dial-v15';
+const CACHE = 'dial-v17';
 const ASSETS = ['./', './index.html', './icon-192.png', './icon-512.png',
   './img/intro-1.png', './img/intro-2.png', './img/intro-3.png', './img/intro-4.png',
   './img/note-up.png', './img/note-down.png'];
