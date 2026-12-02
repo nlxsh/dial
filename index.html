@@ -2721,7 +2721,7 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     if(i >= 0) r.ticks.splice(i, 1); else r.ticks.push(n);
     try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
     if(r.ticks.filter(t => t <= r.lectures).length >= Number(r.lectures)) tgComplete(r);
-    tgSave(); tgRenderCompleted(); tgRenderStats(); tgRenderPoster();
+    tgSave(); tgRenderRows(); tgRenderCompleted(); tgRenderStats(); tgRenderPoster();
   }
 
   function tgArm(btn, run){
