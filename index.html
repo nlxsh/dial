@@ -498,7 +498,11 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
 .tg-tbl th{ background:var(--surface-2); text-align:center; font-size:.58rem; font-weight:800; letter-spacing:.01em; text-transform:uppercase; color:var(--text); padding:.65rem .2rem; white-space:nowrap; overflow:hidden; }
 .tg-tbl th,.tg-tbl td{ border-right:2px solid var(--tl); border-bottom:2px solid var(--tl); }
 .tg-tbl th:last-child,.tg-tbl td:last-child{ border-right:0; }
-.tg-tbl tbody tr:last-child td{ border-bottom:0; }
+.tg-tbl tbody:last-child tr:last-child td,.tg-tbl tbody:last-child td.n{ border-bottom:0; }
+.tg-tbl td.n.grp{ background:var(--surface-2); }
+.tg-tbl td.n.grp{ padding:.5rem .3rem .5rem .45rem; }
+.tg-tbl td.n.grp b{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; font-size:.8rem; line-height:1.2; }
+.tg-tbl td.n.grp small{ margin-top:.2rem; font-weight:700; font-size:.66rem; }
 .tg-tbl td{ padding:.5rem .4rem; vertical-align:middle; text-align:center; }
 .tg-tbl td.n{ text-align:left; padding-left:.55rem; overflow:hidden; font-size:.88rem; }
 .tg-tbl td.n b{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -2676,19 +2680,27 @@ input[type="range"]:focus-visible{ outline:.1875rem solid var(--accent); outline
     if(!TG.completed.length){ list.innerHTML = ""; return; }
     const fmt = iso => { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : ""; };
     const UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
-    list.innerHTML = '<div class="tg-tbl-wrap"><table class="tg-tbl"><colgroup><col><col style="width:3.3rem"><col style="width:3.6rem"><col style="width:4.9rem"><col style="width:2.5rem"></colgroup><thead><tr><th>Subject</th><th>Chapter</th><th>Lecture</th><th>Date</th><th></th></tr></thead><tbody>' +
-      TG.completed.slice().reverse().map(c =>
-        '<tr class="tg-dr" data-id="' + c.id + '">' +
-          '<td class="n"><b>' + esc(c.subject) + '</b></td>' +
-          '<td class="l">' + esc(c.chapter || '-') + '</td>' +
-          '<td class="l">' + c.lectures + '</td>' +
-          '<td class="d">' + fmt(c.on) + '</td>' +
-          '<td class="a">' +
-            '<button class="tg-ic" type="button" data-act="reopen" title="Reopen" aria-label="Reopen">' + UNDO + '</button>' +
-            '<button class="tg-ic" type="button" data-act="rmdone" data-arm="\u2713" title="Remove" aria-label="Remove">' + X_ICON + '</button>' +
-          '</td>' +
-        '</tr>').join("") +
-      '</tbody></table></div>';
+    const groups = [], gmap = {};
+    TG.completed.slice().reverse().forEach(c => {
+      const key = String(c.subject).trim().toLowerCase().replace(/\s+/g, " ");
+      if(!gmap[key]){ gmap[key] = { name: String(c.subject).trim(), items: [] }; groups.push(gmap[key]); }
+      gmap[key].items.push(c);
+    });
+    groups.forEach(g => g.items.reverse());
+    list.innerHTML = '<div class="tg-tbl-wrap"><table class="tg-tbl"><colgroup><col><col style="width:3.3rem"><col style="width:3.1rem"><col style="width:4.4rem"><col style="width:2.3rem"></colgroup><thead><tr><th>Subject</th><th>Chapter</th><th>Lecture</th><th>Date</th><th></th></tr></thead>' +
+      groups.map(g =>
+        '<tbody>' + g.items.map((c, i) =>
+          '<tr class="tg-dr" data-id="' + c.id + '">' +
+            (i === 0 ? '<td class="n grp" rowspan="' + g.items.length + '"><b>' + esc(g.name) + '</b><small>' + g.items.length + (g.items.length === 1 ? ' chapter' : ' chapters') + '</small></td>' : '') +
+            '<td class="l">' + esc(c.chapter || '-') + '</td>' +
+            '<td class="l">' + c.lectures + '</td>' +
+            '<td class="d">' + fmt(c.on) + '</td>' +
+            '<td class="a">' +
+              '<button class="tg-ic" type="button" data-act="reopen" title="Reopen" aria-label="Reopen">' + UNDO + '</button>' +
+              '<button class="tg-ic" type="button" data-act="rmdone" data-arm="\u2713" title="Remove" aria-label="Remove">' + X_ICON + '</button>' +
+            '</td>' +
+          '</tr>').join("") + '</tbody>').join("") +
+      '</table></div>';
   }
 
   function tgRenderForm(){
